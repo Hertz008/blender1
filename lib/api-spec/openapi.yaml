@@ -3,13 +3,25 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: PowerShell Cloud — remote terminal SaaS API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication & session management
+  - name: servers
+    description: Managed servers
+  - name: sessions
+    description: Active terminal sessions
+  - name: users
+    description: User & RBAC management
+  - name: dashboard
+    description: Admin dashboard metrics
+  - name: logs
+    description: Command history & audit logs
 paths:
   /healthz:
     get:
@@ -24,13 +36,490 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Create a new account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "200":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Authenticate with email & password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          $ref: "#/components/responses/Error"
+
+  /auth/refresh:
+    post:
+      operationId: refreshToken
+      tags: [auth]
+      summary: Exchange a refresh token for a new access token
+      responses:
+        "200":
+          description: Tokens refreshed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          $ref: "#/components/responses/Error"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Invalidate the current session
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ok"
+
+  /auth/me:
+    get:
+      operationId: me
+      tags: [auth]
+      summary: Returns the current authenticated user
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Error"
+
+  /servers:
+    get:
+      operationId: listServers
+      tags: [servers]
+      summary: List managed servers
+      responses:
+        "200":
+          description: Servers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ManagedServer"
+    post:
+      operationId: createServer
+      tags: [servers]
+      summary: Register a new managed server
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateServerBody"
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManagedServer"
+
+  /servers/{id}:
+    patch:
+      operationId: updateServer
+      tags: [servers]
+      summary: Update a managed server
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateServerBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManagedServer"
+    delete:
+      operationId: deleteServer
+      tags: [servers]
+      summary: Delete a managed server
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ok"
+
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List active terminal sessions
+      responses:
+        "200":
+          description: Sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TerminalSession"
+
+  /sessions/{id}:
+    delete:
+      operationId: terminateSession
+      tags: [sessions]
+      summary: Force-terminate a terminal session
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Terminated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ok"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users (admin)
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update a user's role / status (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Aggregated platform metrics
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/system:
+    get:
+      operationId: getSystemMetrics
+      tags: [dashboard]
+      summary: Live system resource usage
+      responses:
+        "200":
+          description: System metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemMetrics"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Recent platform activity
+      responses:
+        "200":
+          description: Activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityEntry"
+
+  /logs/commands:
+    get:
+      operationId: listCommandLogs
+      tags: [logs]
+      summary: Global command execution history
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer }
+        - in: query
+          name: serverId
+          schema: { type: string }
+      responses:
+        "200":
+          description: Command logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CommandLog"
+
 components:
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
   schemas:
     HealthStatus:
       type: object
       properties:
+        status: { type: string }
+      required: [status]
+
+    Ok:
+      type: object
+      properties:
+        ok: { type: boolean }
+      required: [ok]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error: { type: string }
+      required: [error]
+
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string }
+        name: { type: string }
+        role:
+          type: string
+          enum: [admin, operator, viewer]
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        lastLoginAt:
+          type: ["string", "null"]
+          format: date-time
+      required: [id, email, name, role, active, createdAt]
+
+    RegisterBody:
+      type: object
+      properties:
+        email: { type: string }
+        password: { type: string }
+        name: { type: string }
+      required: [email, password, name]
+
+    LoginBody:
+      type: object
+      properties:
+        email: { type: string }
+        password: { type: string }
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        user: { $ref: "#/components/schemas/User" }
+      required: [accessToken, refreshToken, user]
+
+    UpdateUserBody:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [admin, operator, viewer]
+        active: { type: boolean }
+
+    ManagedServer:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        hostname: { type: string }
+        region: { type: string }
+        shell:
+          type: string
+          enum: [bash, sh, pwsh]
         status:
           type: string
-      required:
-        - status
+          enum: [online, offline, degraded]
+        tags:
+          type: array
+          items: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, name, hostname, region, shell, status, tags, createdAt]
 
+    CreateServerBody:
+      type: object
+      properties:
+        name: { type: string }
+        hostname: { type: string }
+        region: { type: string }
+        shell:
+          type: string
+          enum: [bash, sh, pwsh]
+        tags:
+          type: array
+          items: { type: string }
+      required: [name, hostname, region, shell]
+
+    UpdateServerBody:
+      type: object
+      properties:
+        name: { type: string }
+        hostname: { type: string }
+        region: { type: string }
+        shell:
+          type: string
+          enum: [bash, sh, pwsh]
+        tags:
+          type: array
+          items: { type: string }
+
+    TerminalSession:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        userName: { type: string }
+        userEmail: { type: string }
+        serverId: { type: string }
+        serverName: { type: string }
+        startedAt: { type: string, format: date-time }
+        lastActivityAt: { type: string, format: date-time }
+        commandCount: { type: integer }
+        status:
+          type: string
+          enum: [active, idle, closed]
+      required: [id, userId, userName, userEmail, serverId, serverName, startedAt, lastActivityAt, commandCount, status]
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalUsers: { type: integer }
+        activeUsers: { type: integer }
+        totalServers: { type: integer }
+        onlineServers: { type: integer }
+        activeSessions: { type: integer }
+        commandsToday: { type: integer }
+        commandsTotal: { type: integer }
+        avgCommandLatencyMs: { type: number }
+      required: [totalUsers, activeUsers, totalServers, onlineServers, activeSessions, commandsToday, commandsTotal, avgCommandLatencyMs]
+
+    SystemMetrics:
+      type: object
+      properties:
+        cpuPercent: { type: number }
+        memoryUsedMb: { type: number }
+        memoryTotalMb: { type: number }
+        diskUsedGb: { type: number }
+        diskTotalGb: { type: number }
+        uptimeSeconds: { type: integer }
+        loadAvg1: { type: number }
+        loadAvg5: { type: number }
+        loadAvg15: { type: number }
+        platform: { type: string }
+        hostname: { type: string }
+        nodeVersion: { type: string }
+      required: [cpuPercent, memoryUsedMb, memoryTotalMb, diskUsedGb, diskTotalGb, uptimeSeconds, loadAvg1, loadAvg5, loadAvg15, platform, hostname, nodeVersion]
+
+    ActivityEntry:
+      type: object
+      properties:
+        id: { type: string }
+        type:
+          type: string
+          enum: [login, logout, command, server_created, server_deleted, session_terminated, user_updated]
+        userName: { type: string }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, type, userName, message, createdAt]
+
+    CommandLog:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        userName: { type: string }
+        serverId: { type: string }
+        serverName: { type: string }
+        command: { type: string }
+        exitCode:
+          type: ["integer", "null"]
+        durationMs:
+          type: ["integer", "null"]
+        createdAt: { type: string, format: date-time }
+      required: [id, userId, userName, serverId, serverName, command, createdAt]

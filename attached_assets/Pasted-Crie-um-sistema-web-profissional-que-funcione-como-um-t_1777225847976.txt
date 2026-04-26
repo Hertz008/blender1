@@ -1,0 +1,235 @@
+Crie um sistema web profissional que funcione como um terminal remoto real estilo PowerShell, onde o usuário possa acessar uma interface no navegador e executar comandos reais no servidor.
+
+O projeto deve ser desenvolvido com arquitetura SaaS moderna, visual profissional e estrutura escalável de produção.
+
+OBJETIVO PRINCIPAL:
+
+Construir uma plataforma web que simule um terminal PowerShell real no navegador, com execução verdadeira de comandos no backend, permitindo administração remota.
+
+O sistema deve parecer um painel premium de administração de servidores, semelhante a cloud terminals profissionais.
+
+---
+
+## STACK OBRIGATÓRIA
+
+Frontend:
+
+* Next.js
+* React
+* TypeScript
+* TailwindCSS
+* xterm.js (terminal visual realista)
+* WebSocket em tempo real
+* Framer Motion
+* shadcn/ui
+
+Backend:
+
+* Node.js
+* Express.js
+* TypeScript
+* PowerShell execution engine
+* WebSocket Server
+* Redis (fila / sessões)
+* PostgreSQL (banco principal)
+
+Infraestrutura:
+
+* Docker
+* Docker Compose
+* VPS ready
+* Deploy production ready
+* Reverse proxy ready
+
+---
+
+## FUNCIONALIDADES PRINCIPAIS
+
+1. TERMINAL POWERSHELL REAL
+
+Criar terminal real usando xterm.js no frontend.
+
+O usuário digita comandos no navegador.
+
+Esses comandos devem ser enviados via WebSocket ao backend.
+
+O backend executa os comandos reais via PowerShell no servidor e retorna a saída em tempo real.
+
+Exemplo:
+
+Get-Process
+Get-Service
+ipconfig
+dir
+systeminfo
+tasklist
+
+A resposta deve aparecer ao vivo no terminal.
+
+Suporte para:
+
+* stdout
+* stderr
+* processos longos
+* loading states
+* cancelamento de execução
+* histórico de comandos
+* autocomplete opcional
+
+---
+
+2. PAINEL ADMINISTRATIVO
+
+---
+
+Criar dashboard completo com:
+
+* usuários ativos
+* comandos executados
+* logs em tempo real
+* status do servidor
+* consumo de CPU
+* RAM
+* disco
+* uptime
+* histórico global
+* sessões abertas
+
+Admin pode:
+
+* visualizar sessões
+* resetar sessões
+* acompanhar uso
+* gerenciar acessos
+
+---
+
+3. SISTEMA DE AUTENTICAÇÃO
+
+---
+
+Implementar:
+
+* login seguro
+* registro
+* JWT
+* refresh token
+* sessão persistente
+* autenticação por níveis:
+
+  * admin
+  * operador
+  * viewer
+
+RBAC completo.
+
+---
+
+4. UI/UX PREMIUM
+
+---
+
+Criar interface visual premium estilo:
+
+* Vercel
+* Railway
+* Render
+* Cloudflare Dashboard
+* Admin DevOps SaaS
+
+Visual:
+
+* dark mode
+* glassmorphism leve
+* terminal profissional
+* animações suaves
+* loading states
+* notificações toast
+* experiência enterprise
+
+Nada genérico.
+
+Visual de startup real.
+
+---
+
+5. SISTEMA MULTI-SERVIDOR
+
+---
+
+Permitir gerenciamento de múltiplos servidores:
+
+Servidor A
+Servidor B
+Servidor C
+
+Cada servidor com:
+
+* status
+* terminal dedicado
+* permissões separadas
+* logs individuais
+
+---
+
+6. ESTRUTURA PROFISSIONAL
+
+---
+
+Criar:
+
+* arquitetura limpa
+* escalável
+* modular
+* preparada para SaaS real
+
+Separar:
+
+* services
+* controllers
+* websocket handlers
+* auth
+* permissions
+* monitoring
+* terminal engine
+
+Código profissional.
+
+Nada de projeto iniciante.
+
+---
+
+7. ENTREGA
+
+---
+
+Gerar:
+
+* projeto completo
+* código organizado
+* estrutura de pastas profissional
+* variáveis .env
+* Docker Compose
+* README profissional
+* instruções de deploy
+* scripts de produção
+* scripts de desenvolvimento
+
+---
+
+## EXIGÊNCIA FINAL
+
+Não criar apenas um terminal fake.
+
+O terminal deve executar comandos REAIS no backend.
+
+Foco principal:
+arquitetura + produção real.
+
+O projeto deve parecer algo que uma startup SaaS de infraestrutura venderia no mercado.
+
+Qualidade máxima.
+
+Nível enterprise.
+
+Sem simplificações.

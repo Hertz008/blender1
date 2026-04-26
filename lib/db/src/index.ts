@@ -14,3 +14,22 @@ export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 export const db = drizzle(pool, { schema });
 
 export * from "./schema";
+export {
+  eq,
+  ne,
+  and,
+  or,
+  not,
+  gt,
+  gte,
+  lt,
+  lte,
+  inArray,
+  notInArray,
+  isNull,
+  isNotNull,
+  desc,
+  asc,
+  sql,
+  count,
+} from "drizzle-orm";

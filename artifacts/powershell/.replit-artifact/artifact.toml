@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "PowerShell Cloud"
+version = "1.0.0"
+id = "artifacts/powershell"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19097
+
+[services.development]
+run = "pnpm --filter @workspace/powershell run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/powershell", "run", "build" ]
+publicDir = "artifacts/powershell/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19097"
+BASE_PATH = "/"
